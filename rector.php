@@ -19,8 +19,6 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\Set\ValueObject\LevelSetList;
-use Rector\Set\ValueObject\SetList;
 use Rector\ValueObject\PhpVersion;
 
 return RectorConfig::configure()
@@ -28,9 +26,6 @@ return RectorConfig::configure()
         __DIR__ . '/classes',
     ])
     ->withoutParallel()
-    ->withPhpVersion(PhpVersion::PHP_81)
-    ->withSets([
-        SetList::PHP_81,
-        SetList::PHP_82,
-        LevelSetList::UP_TO_PHP_81,
-    ]);
+    ->withPhpVersion(PhpVersion::PHP_82)
+    ->withPhpSets(php82: true)
+    ->withDowngradeSets(php82: true);

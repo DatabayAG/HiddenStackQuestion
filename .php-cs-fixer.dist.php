@@ -4,7 +4,8 @@ require_once __DIR__ . "/vendor/autoload.php";
 
 $dirs = array_filter([
     __DIR__ . "/src",
-    __DIR__ . "/classes"
+    __DIR__ . "/classes",
+    __DIR__ . "/tests"
 ], static function (string $dir): bool {
     return is_dir($dir);
 });

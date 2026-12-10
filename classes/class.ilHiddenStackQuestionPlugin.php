@@ -24,7 +24,7 @@ declare(strict_types=1);
  */
 class ilHiddenStackQuestionPlugin extends ilUserInterfaceHookPlugin
 {
-    public const CTYPE = 'Services';
+    public const CTYPE = 'components/ILIAS';
     public const CNAME = 'UIComponent';
     public const SLOT_ID = 'uihk';
     public const PNAME = 'HiddenStackQuestion';

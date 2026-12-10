@@ -4,9 +4,9 @@
 
 | Component             | Version(s)                                                                                           | Link                                               |
 |-----------------------|------------------------------------------------------------------------------------------------------|----------------------------------------------------|
-| PHP                   | ![](https://img.shields.io/badge/8.1-blue.svg) ![](https://img.shields.io/badge/8.2-blue.svg)        | [PHP](https://php.net)                             |
-| ILIAS                 | ![](https://img.shields.io/badge/9-orange.svg) to ![](https://img.shields.io/badge/9.999-orange.svg) | [ILIAS](https://ilias.de)                          |
-| StackQuestion Plugin  | Branch ![](https://img.shields.io/badge/ilias9__stack-orange.svg)                                    | [GitHub](https://github.com/surlabs/STACKForILIAS) |
+| PHP                   | ![](https://img.shields.io/badge/8.2-blue.svg) ![](https://img.shields.io/badge/8.3-blue.svg)        | [PHP](https://php.net)                             |
+| ILIAS                 | ![](https://img.shields.io/badge/10-orange.svg) to ![](https://img.shields.io/badge/10.999-orange.svg) | [ILIAS](https://ilias.de)                        |
+| StackQuestion Plugin  | Branch ![](https://img.shields.io/badge/release__10-orange.svg)                                      | [GitHub](https://github.com/surlabs/STACK)         |
 
 ---
 
@@ -23,14 +23,14 @@
 
 ## Installation
 
-1. Clone this repository to **Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/HiddenStackQuestion**
+1. Clone this repository to **public/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/HiddenStackQuestion**
 2. Install the Composer dependencies
    ```bash
-   cd Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/HiddenStackQuestion
+   cd public/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/HiddenStackQuestion
    composer install --no-dev
    ```
    Developers **MUST** omit the `--no-dev` argument.
-3. Run ``composer install --no-dev`` in the ilias root directory!
+3. Run ``composer dump-autoload`` in the ILIAS root directory so the plugin classes are added to the classmap.
 4. Login to ILIAS with an administrator account (e.g. root)
 5. Select **Plugins** in **Extending ILIAS** inside the **Administration** main menu.
 6. Search for the **HiddenStackQuestion** plugin in the list of plugin and choose **Install** from the **Actions**
