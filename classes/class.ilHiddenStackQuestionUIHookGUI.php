@@ -18,6 +18,8 @@
 
 declare(strict_types=1);
 
+use ILIAS\Plugin\HiddenStackQuestion\StackQuestionSelectHtml;
+
 /**
  * Class ilHiddenStackQuestionUIHookGUI
  * @author            Michael Jansen <mjansen@databay.de>
@@ -28,51 +30,65 @@ class ilHiddenStackQuestionUIHookGUI extends ilUIHookPluginGUI
     /**
      * @var ilPlugin|ilHiddenStackQuestionPlugin|null
      */
-    protected ?ilUserInterfaceHookPlugin $plugin_object;
+    protected ?ilUserInterfaceHookPlugin $plugin_object = null;
     public const STACK_QUESTION_TYPE = 'assStackQuestion';
 
-    /**
-     * @throws InvalidArgumentException
-     */
+    private ?StackQuestionSelectHtml $selectHtml = null;
+
     public function getHTML(
         string $a_comp,
         string $a_part,
         array $a_par = []
     ): array {
-        if ($a_part === 'template_get'
-            && isset($a_par['tpl_id']) &&
-            $a_par['tpl_id'] === 'Services/Form/tpl.prop_select.html'
-            && (
-                str_contains((string) $a_par['html'], '"sel_question_types"')
-                || str_contains((string) $a_par['html'], '"qtype"')
-            ) && !$this->plugin_object->isAssignedToRequiredRole($GLOBALS['ilUser']->getId())
-        ) {
-            $html = $a_par['html'];
-
-            $types = ilObjQuestionPool::_getQuestionTypes();
-
-            $html = preg_replace(
-                '/<option[\s]+?value="' . self::STACK_QUESTION_TYPE . '".*?>.*?<\/option>/',
-                '',
-                (string) $html
-            );
-
-            $stackType = array_filter($types, fn(array $qst) => $qst['type_tag'] === self::STACK_QUESTION_TYPE);
-            if (1 === count($stackType)) {
-                $stackType = current($stackType);
-                $html = preg_replace(
-                    '/<option[\s]+?value="' . $stackType['question_type_id'] . '".*?>.*?<\/option>/',
-                    '',
-                    $html
-                );
-            }
-
-            return [
-                'mode' => ilUIHookPluginGUI::REPLACE,
-                'html' => $html
-            ];
+        $templateId = (string) ($a_par['tpl_id'] ?? '');
+        if ($a_part !== 'template_get' || !StackQuestionSelectHtml::appliesToTemplate($templateId)) {
+            return parent::getHTML($a_comp, $a_part, $a_par);
         }
 
-        return parent::getHTML($a_comp, $a_part, $a_par);
+        if (!$this->plugin_object instanceof ilHiddenStackQuestionPlugin
+            || $this->plugin_object->isAssignedToRequiredRole($this->currentUserId())
+        ) {
+            return parent::getHTML($a_comp, $a_part, $a_par);
+        }
+
+        $html = (string) ($a_par['html'] ?? '');
+        $restricted = $this->selectHtml()->withoutStackOption($html);
+        if ($restricted === $html) {
+            return parent::getHTML($a_comp, $a_part, $a_par);
+        }
+
+        return [
+            'mode' => ilUIHookPluginGUI::REPLACE,
+            'html' => $restricted,
+        ];
+    }
+
+    private function selectHtml(): StackQuestionSelectHtml
+    {
+        if ($this->selectHtml instanceof StackQuestionSelectHtml) {
+            return $this->selectHtml;
+        }
+
+        $labels = [];
+        $questionTypeId = null;
+        foreach (ilObjQuestionPool::_getQuestionTypes(true) as $label => $row) {
+            $labels[(string) $label] = true;
+            if ((string) ($row['type_tag'] ?? '') === self::STACK_QUESTION_TYPE) {
+                $questionTypeId = (string) $row['question_type_id'];
+            }
+        }
+
+        return $this->selectHtml = new StackQuestionSelectHtml(
+            self::STACK_QUESTION_TYPE,
+            $questionTypeId,
+            $labels
+        );
+    }
+
+    private function currentUserId(): int
+    {
+        global $DIC;
+
+        return $DIC->user()->getId();
     }
 }
